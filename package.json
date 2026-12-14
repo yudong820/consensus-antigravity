@@ -1,0 +1,16 @@
+{
+  "name": "consensus-antigravity-plugin",
+  "version": "2.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/maintenance.test.cjs tests/bridge.test.cjs",
+    "plugin:install": "node maintain.cjs setup native",
+    "plugin:doctor": "node maintain.cjs doctor",
+    "plugin:update": "node maintain.cjs update",
+    "plugin:release": "node maintain.cjs publish"
+  }
+}

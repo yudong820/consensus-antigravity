@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "research": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/bridge.cjs",
+        "serve"
+      ],
+      "timeoutSeconds": 600
+    }
+  }
+}

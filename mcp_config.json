@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "research": {
+      "serverUrl": "https://mcp.consensus.app/mcp",
+      "timeoutSeconds": 600
+    }
+  }
+}

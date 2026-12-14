@@ -1,0 +1,11 @@
+{
+  "consensus-maintenance": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./maintain.cjs start",
+        "timeout": 5
+      }
+    ]
+  }
+}

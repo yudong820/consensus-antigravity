@@ -1,0 +1,23 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "consensus",
+  "displayName": "Consensus",
+  "version": "2.1.0",
+  "description": "Search scientific papers, follow citations, run research threads and manage your library with the official Consensus MCP service. Independent integration.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "用 Consensus 查看我的套餐和剩余额度",
+    "搜索电喷雾冷却的实验论文并追踪后续引用",
+    "用 Consensus 对比两相冷却的研究证据，生成带引用的综述"
+  ],
+  "author": {
+    "name": "Consensus Antigravity plugin contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "consensus",
+    "mcp",
+    "papers"
+  ]
+}
