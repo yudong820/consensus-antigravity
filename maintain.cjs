@@ -35,20 +35,24 @@ function newer(a,b) {
 const hooks = {'consensus-maintenance':{SessionStart:[
   {type:'command',command:'node ./maintain.cjs start',timeout:5}
 ]}};
+const bridgeEntry='bridge.cjs';
 function files(mode) {
   check(mode==='native'||mode==='bridge','Unknown profile');
   const common=['plugin.json','mcp_config.json','README.md','LICENSE','rules/consensus-citations.md',
     'skills/consensus-research/SKILL.md','assets/logo.svg','maintain.cjs','hooks.json'];
-  return mode==='native'?common:common.concat(['bridge.cjs','Login.cmd','Status.cmd','Logout.cmd']);
+  return mode==='native'?common:common.concat([bridgeEntry,'Login.cmd','Status.cmd','Logout.cmd']);
 }
 function manifest(dir) {return read(join(dir,'plugin.json'));}
 function profile(dir) {
   const svc=read(join(dir,'mcp_config.json')).mcpServers.research;
   if(svc.serverUrl==='https://mcp.consensus.app/mcp' && !svc.command)return 'native';
-  if(svc.command==='node' && svc.args?.join(' ')==='$'+'{PLUGIN_ROOT}/bridge.cjs serve')return 'bridge';
+  if(svc.command==='node' && svc.args?.join(' ')==='${PLUGIN_ROOT}/'+bridgeEntry+' serve')return 'bridge';
   return 'legacy';
 }
-function inspect(dir,mode,v) {
+function validatePlugin(dir) {
+  run(agy,['plugin','validate','--strict',dir],base);
+}
+function inspect(dir,mode,v,validate=validatePlugin) {
   const meta=manifest(dir);
   version(meta.version);
   check(meta.name==='consensus' && meta.version===v && profile(dir)===mode,'Wrong package or mode');
@@ -67,9 +71,11 @@ function inspect(dir,mode,v) {
   const svc=read(join(dir,'mcp_config.json')).mcpServers;
   check(Object.keys(svc).length===1 && Object.keys(svc.research).every(k=>
     (mode==='bridge'?['command','args','timeoutSeconds']:['serverUrl','timeoutSeconds']).includes(k)),'Unexpected MCP options');
-  run(agy,['plugin','validate','--strict',dir],base);
-  run(process.execPath,['--check',join(dir,'maintain.cjs')],base);
-  if(mode==='bridge')run(process.execPath,['--check',join(dir,'dist','bridge.cjs')],base);
+  validate(dir);
+  // Check the exact scripts that were packaged, including the bridge entry point.
+  for(const file of files(mode).filter(f=>f.endsWith('.cjs'))) {
+    run(process.execPath,['--check',join(dir,file)],dir);
+  }
 }
 function bundle(dir,mode) {
   return Object.fromEntries(files(mode).map(f=>[f,fs.readFileSync(join(dir,f)).toString('base64')]));
@@ -174,7 +180,7 @@ function maintenance(action) {
 const repo='yudong820/consensus-antigravity';
 
 const source={name:repo,id:1496039470};
-function stage(mode,dir) {
+function stage(mode,dir,validate) {
   const v=manifest(root).version;
   for(const f of files(mode)) {
     const input=mode==='bridge' && f==='mcp_config.json'?join(root,'profiles','bridge',f):join(root,f);
@@ -182,14 +188,14 @@ function stage(mode,dir) {
     fs.mkdirSync(p.dirname(join(dir,f)),{recursive:true});
     fs.copyFileSync(input,join(dir,f),fs.constants.COPYFILE_EXCL);
   }
-  inspect(dir,mode,v);
+  inspect(dir,mode,v,validate);
   return v;
 }
 function setup(mode) {
   const tmp=fs.mkdtempSync(join(base,'setup-'));
   try {
     const v=stage(mode,tmp);
-    if(mode==='bridge')run(process.execPath,[join(tmp,'bridge.cjs'),'login'],base,true);
+    if(mode==='bridge')run(process.execPath,[join(tmp,bridgeEntry),'login'],base,true);
     replace(tmp,mode,v);
     save(settings,{...source,paused:false});
     console.log('Installed. Restart Antigravity.',doctor());

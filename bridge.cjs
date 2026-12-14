@@ -194,7 +194,7 @@ async function status(){
     check(result.result && !result.error,'MCP request failed');
     return result.result;
   }
-  await call('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'consensus-check',version:'2.1.0'}});
+  await call('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'consensus-check',version:'2.1.1'}});
   await send({jsonrpc:'2.0',method:'notifications/initialized'},()=>{});
   const seen=new Set(), names=new Set();
   let cursor;

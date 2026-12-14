@@ -33,3 +33,28 @@ test('both profiles can round-trip through restricted release assets',t=>{
     assert.deepEqual(JSON.parse(fs.readFileSync(p.join(output,'hooks.json'))),m.hooks);
   }
 });
+
+test('staging checks actual Node scripts and resolves the configured bridge path',t=>{
+  const tmp=fs.mkdtempSync(p.join(os.tmpdir(),'consensus setup '));
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+  for(const mode of ['native','bridge']){
+    const dir=p.join(tmp,mode);
+    let validated=false;
+    // Only substitute the external agy CLI. stage still runs node --check.
+    const version=m.stage(mode,dir,target=>{
+      assert.equal(target,dir);
+      validated=true;
+    });
+    assert.equal(validated,true);
+    assert.equal(version,require('../plugin.json').version);
+    assert.equal(fs.existsSync(p.join(dir,'bridge.cjs')),mode==='bridge');
+    if(mode==='bridge'){
+      const config=JSON.parse(fs.readFileSync(p.join(dir,'mcp_config.json'),'utf8'));
+      const [entry,action]=config.mcpServers.research.args;
+      assert.equal(action,'serve');
+      const script=p.resolve(entry.replace('${PLUGIN_ROOT}',dir));
+      assert.equal(script,p.join(dir,'bridge.cjs'));
+      assert.ok(fs.statSync(script).isFile());
+    }
+  }
+});

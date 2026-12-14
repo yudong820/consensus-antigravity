@@ -1,4 +1,4 @@
-# Consensus for Antigravity 2.1.0
+# Consensus for Antigravity 2.1.1
 
 独立维护的 Google Antigravity 插件。通过 [Consensus 官方 MCP](https://docs.consensus.app/consensus-mcp) 连接 Claude Code 使用的同一服务。插件按服务器实际返回的清单提供论文搜索、全文、引文图谱、研究线程、文献库和用量查询。可用工具和额度取决于账号。不会同步 Claude 的本地对话。
 
