@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+.tmp-*
+*.log
+.env*
+*.pem
+*.key
+oauth-session*
+credentials.json
+*.local.json
+.DS_Store
